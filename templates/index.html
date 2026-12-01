@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Availability Tracker</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body data-active-status="$active_status">
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="topbar-title-group">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="brand-dot"></span>
+        </div>
+        <div>
+          <h1>Team Availability</h1>
+          <p class="subtitle">Real-time roster status synchronized with SQLite</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="sync-pill" id="sync-indicator" aria-live="polite">
+          <span class="sync-pill-dot" aria-hidden="true"></span>
+          <span id="sync-indicator-text">Synced</span>
+        </span>
+        <button type="button" class="btn btn-secondary" id="refresh-btn">
+          Refresh State
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          id="toggle-add-form-btn"
+          aria-expanded="false"
+          aria-controls="add-member-panel"
+        >
+          + Add Member
+        </button>
+      </div>
+    </header>
+
+    <section class="add-member-panel is-hidden" id="add-member-panel" aria-label="Add team member">
+      <form id="add-member-form" class="add-member-form" novalidate>
+        <div class="field">
+          <label for="new-name">Full Name</label>
+          <input id="new-name" name="name" type="text" placeholder="e.g. Jordan Lee" required />
+        </div>
+        <div class="field">
+          <label for="new-role">Role</label>
+          <input id="new-role" name="role" type="text" placeholder="e.g. Staff Engineer" required />
+        </div>
+        <div class="field">
+          <label for="new-department">Department</label>
+          <input id="new-department" name="department" type="text" placeholder="e.g. Engineering" required />
+        </div>
+        <div class="field field-checkbox">
+          <label class="inline-check" for="new-available">
+            <input id="new-available" name="is_available" type="checkbox" checked />
+            <span>Start as Available</span>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Member</button>
+          <button type="button" class="btn btn-ghost" id="cancel-add-btn">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="summary-grid" aria-label="Availability summary">
+      <div class="summary-card">
+        <span class="summary-label">Total Members</span>
+        <strong class="summary-value" id="total-count">$total_count</strong>
+        <span class="summary-hint">Active roster directory</span>
+      </div>
+
+      <div class="summary-card summary-card-available">
+        <div class="summary-head">
+          <span class="summary-label">Available</span>
+          <span class="summary-pct" id="available-pct">$available_pct%</span>
+        </div>
+        <strong class="summary-value" id="available-count">$available_count</strong>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="available-progress" style="width: $available_pct%;"></div>
+        </div>
+      </div>
+
+      <div class="summary-card summary-card-unavailable">
+        <span class="summary-label">Unavailable</span>
+        <strong class="summary-value" id="unavailable-count">$unavailable_count</strong>
+        <span class="summary-hint">Offline or away</span>
+      </div>
+    </section>
+
+    <section class="controls-bar" aria-label="Filter and search users">
+      <nav class="filter-tabs" aria-label="Filter by availability">
+        <a
+          href="/?status=all"
+          class="filter-tab $filter_all_active"
+          data-filter="all"
+        >
+          All
+        </a>
+        <a
+          href="/?status=available"
+          class="filter-tab $filter_available_active"
+          data-filter="available"
+        >
+          Available
+        </a>
+        <a
+          href="/?status=unavailable"
+          class="filter-tab $filter_unavailable_active"
+          data-filter="unavailable"
+        >
+          Unavailable
+        </a>
+      </nav>
+
+      <div class="search-wrap">
+        <label class="sr-only" for="search-input">Search team members</label>
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          value="$search_value"
+          placeholder="Filter by name, role, or department..."
+          autocomplete="off"
+        />
+        <span class="visible-count" id="visible-count">Showing $visible_count</span>
+      </div>
+    </section>
+
+    <main>
+      <div id="user-list" class="user-list" aria-live="polite">
+        $user_cards_html
+      </div>
+
+      <div id="empty-state" class="$empty_state_class">
+        <div class="empty-icon" aria-hidden="true">&#128101;</div>
+        <h2>No team members match this view</h2>
+        <p>Try switching the availability filter or clearing your search query.</p>
+        <button type="button" class="btn btn-secondary" id="reset-filters-btn">
+          Show All Members
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <div id="sync-toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
